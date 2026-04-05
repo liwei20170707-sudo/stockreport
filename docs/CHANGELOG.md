@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.0] - 2026-04-06
+
+### Added
+- 每日财报分析系统：每日2只股票自动分析，按财报发布顺序，邮件推送报告
+- Windows定时任务创建工具 setup_scheduled_tasks.py
+- 每日分析调度器 scheduler_daily_analysis.py（进度持久化）
+- 股息率分析脚本 fetch_dividend_yield.py（高股息组合近5年数据）
+- 云函数入口 index.py（支持阿里云函数计算、Coding云函数）
+- 阿里云部署指南文档（ALIYUN_FC_QUICK_START.md 等）
+- 股池合并工具 merge_watchlist.py
+- 分析进度文件 config/analysis_progress.json
+
+### Changed
+- README.md 新增股息率、每日分析、云端部署说明
+- 项目结构新增多个部署和定时任务相关文件
+
 ## [4.0.0] - 2026-03-31
 
 ### Added

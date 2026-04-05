@@ -6,15 +6,30 @@
 |------|------|
 | [README.md](../README.md) | 快速开始、功能介绍、使用方法 |
 | [CHANGELOG.md](CHANGELOG.md) | 版本变更记录 |
+| [DAILY_ANALYSIS_GUIDE.md](DAILY_ANALYSIS_GUIDE.md) | 每日财报分析自动化系统指南 |
 
 ## 开发文档
 
 | 文档 | 说明 |
 |------|------|
 | [PROJECT_REVIEW.md](PROJECT_REVIEW.md) | 项目全面复盘、功能清单、优化方向 |
+| [PROJECT_OPTIMIZATION_PLAN.md](PROJECT_OPTIMIZATION_PLAN.md) | 项目优化计划 |
+
+## 部署文档
+
+| 文档 | 说明 |
+|------|------|
+| [ALIYUN_FC_QUICK_START.md](ALIYUN_FC_QUICK_START.md) | 阿里云函数计算快速部署指南 |
+| [ALIYUN_FC_5MINUTE_GUIDE.md](ALIYUN_FC_5MINUTE_GUIDE.md) | 阿里云函数计算5分钟部署 |
+| [ALIYUN_CODING_DEPLOYMENT_GUIDE.md](ALIYUN_CODING_DEPLOYMENT_GUIDE.md) | Coding云函数部署指南 |
+| [QUICK_DEPLOY_CHECKLIST.md](QUICK_DEPLOY_CHECKLIST.md) | 快速部署检查清单 |
 
 ## 快速导航
 
 **用户**：阅读 [README.md](../README.md) → `pip install -r requirements.txt` → `python main.py 600519`
+
+**定时任务**：阅读 [DAILY_ANALYSIS_GUIDE.md](DAILY_ANALYSIS_GUIDE.md) → `python setup_scheduled_tasks.py`
+
+**云端部署**：阅读 [ALIYUN_FC_QUICK_START.md](ALIYUN_FC_QUICK_START.md) → 部署云函数
 
 **开发者**：阅读 [PROJECT_REVIEW.md](PROJECT_REVIEW.md) → 查看 `analysis/` 和 `data/` 模块

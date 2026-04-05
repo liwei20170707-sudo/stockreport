@@ -24,6 +24,9 @@
 - **PDF 年报解析** — 自动下载巨潮资讯年报，提取 MD&A 章节
 - **智能缓存** — SQLite 缓存 + 多级降级策略，支持离线模式
 - **定时调度** — 每周自动运行，财报季智能加密触发
+- **每日财报分析** — 每日2只股票自动分析，按财报发布顺序，邮件推送报告
+- **股息率分析** — 高股息组合近5年股息率数据获取与统计
+- **云端部署** — 支持阿里云函数计算、Coding云函数部署
 
 ## 快速开始
 
@@ -106,6 +109,26 @@ python scheduler.py --run-now          # 立即运行
 python scheduler.py --auto-season      # 财报季智能调度
 ```
 
+### 每日财报分析
+
+```bash
+# 创建Windows定时任务（每天上午+下午各分析1只）
+python setup_scheduled_tasks.py
+
+# 手动测试
+python scheduler_daily_analysis.py --time-slot morning --test
+
+# 查看分析进度
+cat config/analysis_progress.json
+```
+
+### 股息率分析
+
+```bash
+# 获取高股息组合近5年股息率数据
+python fetch_dividend_yield.py
+```
+
 ## 分析维度
 
 | 维度 | 核心指标 | 优秀标准 |
@@ -123,16 +146,22 @@ python scheduler.py --auto-season      # 财报季智能调度
 ```
 stockreport/
 ├── main.py                     # 主入口
-├── scheduler.py                # 定时调度器
+├── scheduler.py                # APScheduler定时调度器
+├── scheduler_daily_analysis.py # 每日财报分析调度器
+├── setup_scheduled_tasks.py    # Windows定时任务创建
+├── fetch_dividend_yield.py     # 股息率数据获取
+├── index.py                    # 云函数入口（阿里云/Coding）
 ├── test_stockreport.py         # 测试套件
 ├── test_valuation.py           # 网络检测脚本
 ├── batch_verify.py             # 批量验证
 ├── batch_add_watchlist.py      # 批量添加股池
 ├── fix_industry_mapping.py     # 行业映射修复
+├── merge_watchlist.py          # 股池合并工具
 │
 ├── config/
 │   ├── settings.py             # 系统配置
 │   ├── watchlist.json          # 关注股池
+│   ├── analysis_progress.json  # 分析进度记录
 │   └── industry_manual_mapping.json  # 行业映射表
 │
 ├── data/                       # 数据获取层
@@ -159,7 +188,9 @@ stockreport/
 │
 └── docs/                       # 文档
     ├── CHANGELOG.md            # 变更日志
-    └── INDEX.md                # 文档索引
+    ├── INDEX.md                # 文档索引
+    ├── DAILY_ANALYSIS_GUIDE.md # 每日分析指南
+    └── ALIYUN_FC_QUICK_START.md # 阿里云部署指南
 ```
 
 ## 技术栈
@@ -202,6 +233,7 @@ A: ST 股或新上市公司数据不完整，属正常现象
 | v2.0 | 2026-03-28 | 图表可视化、PDF 解析、定时调度、邮件 |
 | v3.0 | 2026-03-29 | 股池管理、多渠道通知 |
 | v4.0 | 2026-03-31 | 估值分析、行业对比、对比报告、智能缓存 |
+| v5.0 | 2026-04-06 | 每日财报分析系统、股息率分析、云端部署 |
 
 ## 贡献
 
@@ -214,4 +246,4 @@ A: ST 股或新上市公司数据不完整，属正常现象
 ---
 
 **维护者**: 卫哥  
-**最后更新**: 2026-04-04
+**最后更新**: 2026-04-06

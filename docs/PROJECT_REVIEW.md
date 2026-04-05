@@ -1,8 +1,8 @@
 # A 股智能财报分析师 - 项目全面复盘
 
-**复盘时间**: 2026-03-31  
+**复盘时间**: 2026-04-06  
 **项目路径**: `C:/Users/lw/PyCharmMiscProject/stockreport/`  
-**当前状态**: 第四阶段完成，等待东方财富 API 限流解除
+**当前状态**: 第五阶段完成，每日财报分析系统上线
 
 ---
 
@@ -16,7 +16,7 @@
 
 ## 二、已完成功能清单
 
-### 🎯 核心功能（4 个阶段）
+### 🎯 核心功能（5 个阶段）
 
 | 阶段 | 功能模块 | 状态 | 说明 |
 |------|---------|------|------|
@@ -24,6 +24,7 @@
 | **第二阶段** | 功能增强 | ✅ 完成 | PDF 解析、定时调度、邮件发送、图表生成 |
 | **第三阶段** | 股池管理 + 通知 | ✅ 完成 | 关注股池、钉钉/企微/邮件通知 |
 | **第四阶段** | 估值分析 + 行业对比 | ✅ 完成 | PE/PB 历史分位、行业横向对比、对比报告 |
+| **第五阶段** | 每日分析 + 云端部署 | ✅ 完成 | 每日财报分析系统、股息率分析、云端部署 |
 
 ---
 
@@ -92,6 +93,25 @@
 - ✅ MD&A 章节提取
 - ✅ 关键信息抽取（营收/利润/现金流）
 - ✅ 增强版 AI 分析（--with-pdf）
+
+#### 10. **每日财报分析系统**
+- ✅ 每日2只股票自动分析（上午1只、下午1只）
+- ✅ 按财报发布顺序分析
+- ✅ 进度持久化（config/analysis_progress.json）
+- ✅ Windows定时任务创建（setup_scheduled_tasks.py）
+- ✅ 邮件推送报告（HTML + Markdown）
+- ✅ 测试模式（--test 不发送邮件）
+
+#### 11. **股息率分析**
+- ✅ 高股息组合近5年股息率数据获取
+- ✅ 年末股息率统计
+- ✅ 平均股息率排名
+
+#### 12. **云端部署**
+- ✅ 阿里云函数计算部署支持
+- ✅ Coding云函数部署支持
+- ✅ 云函数入口（index.py）
+- ✅ 自动化部署脚本（deploy_to_aliyun.py、auto_deploy_coding.py）
 
 ---
 
@@ -171,6 +191,29 @@ python scheduler.py
 python scheduler.py --auto-season
 ```
 
+### 📅 每日财报分析
+
+```bash
+# 创建Windows定时任务（每天上午+下午各分析1只）
+python setup_scheduled_tasks.py
+
+# 手动测试（不发送邮件）
+python scheduler_daily_analysis.py --time-slot morning --test
+
+# 正式运行
+python scheduler_daily_analysis.py --time-slot morning
+
+# 查看分析进度
+cat config/analysis_progress.json
+```
+
+### 💰 股息率分析
+
+```bash
+# 获取高股息组合近5年股息率数据
+python fetch_dividend_yield.py
+```
+
 ### 💾 缓存管理
 
 ```bash
@@ -191,18 +234,28 @@ python main.py 600519 --cache-only
 ```
 stockreport/
 ├── main.py                      # 主入口
-├── scheduler.py                 # 定时调度器
-├── test_valuation.py            # 网络检测脚本（新增）
+├── scheduler.py                 # APScheduler定时调度器
+├── scheduler_daily_analysis.py  # 每日财报分析调度器
+├── setup_scheduled_tasks.py     # Windows定时任务创建
+├── fetch_dividend_yield.py      # 股息率数据获取
+├── index.py                     # 云函数入口（阿里云/Coding）
+├── deploy_to_aliyun.py          # 阿里云部署脚本
+├── auto_deploy_coding.py        # Coding云函数部署脚本
+├── test_valuation.py            # 网络检测脚本
 ├── batch_verify.py              # 批量验证工具
 ├── batch_add_watchlist.py       # 批量添加工具
 ├── fix_industry_mapping.py      # 行业映射修复工具
+├── merge_watchlist.py           # 股池合并工具
 │
 ├── config/
-│   └── settings.py              # 系统配置
+│   ├── settings.py              # 系统配置
+│   ├── watchlist.json           # 关注股池
+│   ├── analysis_progress.json   # 分析进度记录
+│   └── industry_manual_mapping.json  # 行业映射表
 │
 ├── data/
 │   ├── fetcher.py               # 财报数据获取
-│   ├── valuation_fetcher.py     # 估值数据获取（已修复）
+│   ├── valuation_fetcher.py     # 估值数据获取
 │   ├── cache_manager.py         # 缓存管理
 │   ├── industry_mapper.py       # 行业映射
 │   ├── pdf_parser.py            # PDF 解析
@@ -221,6 +274,12 @@ stockreport/
 │   ├── chart_builder.py         # 图表生成
 │   ├── mailer.py                # 邮件发送
 │   └── notifier.py              # 通知推送
+│
+├── docs/                        # 文档
+│   ├── CHANGELOG.md             # 变更日志
+│   ├── INDEX.md                 # 文档索引
+│   ├── DAILY_ANALYSIS_GUIDE.md  # 每日分析指南
+│   └── ALIYUN_FC_QUICK_START.md # 阿里云部署指南
 │
 └── output/reports/              # 生成的报告
 ```
@@ -350,5 +409,5 @@ python main.py 600519 --no-cache
 
 ---
 
-**复盘完成时间**: 2026-03-31 20:41  
-**下次更新**: 待东方财富 API 限流解除后验证估值加成功能
+**复盘完成时间**: 2026-04-06 02:55  
+**下次更新**: 根据项目进展持续更新

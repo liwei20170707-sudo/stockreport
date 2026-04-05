@@ -61,3 +61,7 @@ archive_docs.py
 
 # ==================== 用户个人数据 ====================
 config/watchlist.json
+config/analysis_progress.json
+
+# ==================== 工作记忆（AI助手私有）====================
+.workbuddy/
