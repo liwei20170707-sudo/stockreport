@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.1] - 2026-04-06
+
+### Changed
+- .gitignore 新增 .codebuddy/ 目录忽略规则（防止 AI 工具工作目录被提交）
+
 ## [5.0.0] - 2026-04-06
 
 ### Added
