@@ -1,10 +1,12 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-每日财报分析调度器
+每日财报分析调度器（v5.2 - 进度追踪优化 + 执行日志增强）
 - 按财报发布顺序分析股池中的股票
 - 每日2只（上午1只、下午1只）
 - 自动发送邮件
+- 使用数据库记录分析历史，解决进度追踪不准确问题
+- 启用详细日志记录，执行过程可追溯
 """
 
 import os
@@ -25,11 +27,31 @@ from pathlib import Path
 # 添加项目根目录到路径
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-# 配置日志
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s [%(levelname)s] %(name)s - %(message)s'
+# 导入分析历史记录模块
+from data.analysis_history import record_analysis, get_analyzed_stocks, sync_progress_file
+
+# 导入日志配置模块
+from config.logging_config import setup_logging, log_execution_result
+
+# 导入股池管理增强模块
+from data.watchlist_manager_enhanced import (
+    prioritize_stocks,
+    generate_watchlist_analysis_plan,
+    adjust_analysis_frequency,
 )
+
+# 加载 .env 文件（必须在导入其他模块之前）
+_env_file = os.path.join(os.path.dirname(__file__), '.env')
+if os.path.exists(_env_file):
+    with open(_env_file, encoding='utf-8') as _f:
+        for _line in _f:
+            _line = _line.strip()
+            if _line and not _line.startswith('#') and '=' in _line:
+                _k, _v = _line.split('=', 1)
+                os.environ.setdefault(_k.strip(), _v.strip())
+
+# 配置日志（使用新的日志配置模块）
+setup_logging(verbose=False)
 logger = logging.getLogger(__name__)
 
 
@@ -129,9 +151,11 @@ class DailyAnalysisScheduler:
         
         return published, unpublished
     
-    def analyze_stock(self, stock_code, stock_name):
-        """分析单只股票（调用main.py）"""
-        logger.info(f"开始分析: {stock_name} ({stock_code})")
+    def analyze_stock(self, stock_code, stock_name, execution_mode='scheduled'):
+        """分析单只股票（调用main.py）并记录分析历史"""
+        logger.info(f"开始分析: {stock_name} ({stock_code}) - {execution_mode}模式")
+        
+        start_time = time.time()
         
         try:
             # 调用main.py进行分析
@@ -150,8 +174,31 @@ class DailyAnalysisScheduler:
                 timeout=300
             )
             
+            duration = time.time() - start_time
+            
             if result.returncode != 0:
                 logger.error(f"分析失败: {result.stderr}")
+                
+                # 记录执行结果到日志
+                log_execution_result(
+                    stock_code=stock_code,
+                    stock_name=stock_name,
+                    success=False,
+                    duration=duration,
+                    execution_mode=execution_mode,
+                    error_message=result.stderr[:500] if result.stderr else "Unknown error"
+                )
+                
+                # 记录失败的分析历史
+                record_analysis(
+                    stock_code=stock_code,
+                    stock_name=stock_name,
+                    execution_mode=execution_mode,
+                    duration=duration,
+                    success=False,
+                    error_message=result.stderr[:500] if result.stderr else "Unknown error"
+                )
+                
                 return None
             
             # 从输出中提取报告路径
@@ -162,6 +209,17 @@ class DailyAnalysisScheduler:
             reports = list(Path(self.reports_dir).glob(f"{stock_code}_*.html"))
             if not reports:
                 logger.error(f"未找到报告文件: {stock_code}")
+                
+                # 记录失败的分析历史
+                record_analysis(
+                    stock_code=stock_code,
+                    stock_name=stock_name,
+                    execution_mode=execution_mode,
+                    duration=duration,
+                    success=False,
+                    error_message="Report file not found"
+                )
+                
                 return None
             
             # 获取最新的报告
@@ -187,74 +245,77 @@ class DailyAnalysisScheduler:
             
             logger.info(f"报告生成成功: {html_path}")
             
+            # 记录执行结果到日志
+            log_execution_result(
+                stock_code=stock_code,
+                stock_name=stock_name,
+                success=True,
+                duration=duration,
+                score=score,
+                conclusion=conclusion,
+                execution_mode=execution_mode
+            )
+            
+            # 记录成功的分析历史
+            record_analysis(
+                stock_code=stock_code,
+                stock_name=stock_name,
+                report_path=html_path,
+                md_path=md_path,
+                score=score,
+                conclusion=conclusion,
+                execution_mode=execution_mode,
+                duration=duration,
+                success=True
+            )
+            
             return {
                 'html_path': html_path,
                 'md_path': md_path,
                 'score': score,
-                'conclusion': conclusion
+                'conclusion': conclusion,
+                'duration': duration
             }
             
         except subprocess.TimeoutExpired:
+            duration = time.time() - start_time
             logger.error(f"分析超时: {stock_name} ({stock_code})")
+            
+            # 记录超时的分析历史
+            record_analysis(
+                stock_code=stock_code,
+                stock_name=stock_name,
+                execution_mode=execution_mode,
+                duration=duration,
+                success=False,
+                error_message="Analysis timeout (300s)"
+            )
+            
             return None
         except Exception as e:
+            duration = time.time() - start_time
             logger.error(f"分析失败 {stock_name} ({stock_code}): {e}", exc_info=True)
+            
+            # 记录异常的分析历史
+            record_analysis(
+                stock_code=stock_code,
+                stock_name=stock_name,
+                execution_mode=execution_mode,
+                duration=duration,
+                success=False,
+                error_message=str(e)[:500]
+            )
+            
             return None
     
     def send_email(self, stock_code, stock_name, report_paths, score, conclusion):
-        """发送分析报告邮件"""
-        try:
-            msg = MIMEMultipart()
-            msg['From'] = self.email_sender
-            msg['To'] = self.email_receiver
-            msg['Subject'] = f"【财报分析】{stock_name}({stock_code}) - {conclusion} {score}分"
-            
-            # 邮件正文
-            body = f"""
-<html>
-<body>
-<h2>📊 {stock_name} ({stock_code}) 财报分析报告</h2>
-<p><strong>综合评分:</strong> {score} 分</p>
-<p><strong>投资建议:</strong> {conclusion}</p>
-<p><strong>分析时间:</strong> {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</p>
-<hr>
-<p>详细分析报告请查看附件。</p>
-<p>此邮件由A股智能财报分析师自动发送，请勿回复。</p>
-</body>
-</html>
-"""
-            msg.attach(MIMEText(body, 'html', 'utf-8'))
-            
-            # 添加附件
-            for report_path in report_paths:
-                if os.path.exists(report_path):
-                    with open(report_path, 'rb') as f:
-                        part = MIMEBase('application', 'octet-stream')
-                        part.set_payload(f.read())
-                        encoders.encode_base64(part)
-                        filename = os.path.basename(report_path)
-                        part.add_header(
-                            'Content-Disposition',
-                            f'attachment; filename= {filename}'
-                        )
-                        msg.attach(part)
-                    logger.info(f"已添加附件: {report_path}")
-            
-            # 发送邮件
-            with smtplib.SMTP_SSL(self.email_smtp_host, self.email_smtp_port) as server:
-                server.login(self.email_sender, self.email_auth_code)
-                server.send_message(msg)
-            
-            logger.info(f"邮件发送成功: {stock_name} -> {self.email_receiver}")
-            return True
-            
-        except Exception as e:
-            logger.error(f"邮件发送失败: {e}", exc_info=True)
-            return False
+        """发送分析报告邮件（已弃用，使用 mailer.send_report 代替）"""
+        from output.mailer import send_report
+        return send_report(report_paths[0], stock_name, stock_code)
     
     def run_daily_analysis(self, time_slot='morning'):
         """
-        运行每日分析任务
+        运行每日分析任务（v5.2.1 - 每日4只，上午2只，下午2只）
         time_slot: 'morning' 或 'afternoon'
         """
         logger.info(f"开始执行{time_slot}分析任务")
@@ -265,47 +326,89 @@ class DailyAnalysisScheduler:
             logger.error("股池为空，无法执行分析")
             return False
         
-        # 2. 加载进度
-        progress = self.load_progress()
+        # 2. 从数据库获取已分析股票列表
+        analyzed_codes = set(get_analyzed_stocks())
+        logger.info(f"数据库记录已分析: {len(analyzed_codes)} 只股票")
         
-        # 3. 按财报发布日期排序
-        published, unpublished = self.sort_stocks_by_report_date(stocks)
+        # 3. 按优先级排序股池
+        sorted_stocks = prioritize_stocks(stocks)
+        logger.info(f"按优先级排序股池: 前10只 -> {[s['name'] for s in sorted_stocks[:10]]}")
         
-        # 4. 获取待分析股票
-        analyzed_codes = set(progress['analyzed_stocks'])
-        pending_stocks = [s for s in published if s['code'] not in analyzed_codes]
+        # 4. 按财报发布日期排序
+        from data.watchlist_manager_enhanced import track_earnings_release_dates, sort_by_earnings_release_date
+        earnings_calendar = track_earnings_release_dates(sorted_stocks)
+        published_stocks = sort_by_earnings_release_date(sorted_stocks, earnings_calendar)
+        
+        # 5. 获取待分析股票
+        pending_stocks = [s for s in published_stocks if s['code'] not in analyzed_codes]
         
         if not pending_stocks:
             logger.info("所有已发布财报的股票均已分析完成")
+            
+            # 同步进度文件
+            sync_progress_file(self.progress_path)
             return False
         
-        # 5. 选择本次要分析的股票（按顺序取第一只）
-        stock = pending_stocks[0]
-        stock_code = stock['code']
-        stock_name = stock['name']
+        # 6. 动态调整分析频率（根据股池规模）
+        frequency_config = adjust_analysis_frequency(len(pending_stocks))
+        logger.info(f"分析频率配置: 每日 {frequency_config['daily_total']} 只")
         
-        logger.info(f"本次分析股票: {stock_name} ({stock_code})")
+        # 7. 选择本次要分析的股票（根据time_slot选择数量）
+        stocks_to_analyze = []
+        if time_slot == 'morning':
+            # 上午：分析 morning 数量的股票
+            count = frequency_config.get('morning', 2)
+            stocks_to_analyze = pending_stocks[:count]
+        else:
+            # 下午：分析 afternoon 数量的股票
+            count = frequency_config.get('afternoon', 2)
+            stocks_to_analyze = pending_stocks[frequency_config.get('morning', 2):frequency_config.get('morning', 2)+count]
         
-        # 6. 执行分析
-        result = self.analyze_stock(stock_code, stock_name)
+        logger.info(f"本次{time_slot}分析: {len(stocks_to_analyze)} 只股票")
+        for i, stock in enumerate(stocks_to_analyze, 1):
+            logger.info(f"  {i}. {stock['name']} ({stock['code']})")
         
-        if result:
-            # 7. 发送邮件
-            self.send_email(
-                stock_code, stock_name,
-                [result['html_path'], result['md_path']],
-                result['score'], result['conclusion']
-            )
+        # 8. 执行分析（标记为定时执行）
+        success_count = 0
+        failed_count = 0
+        
+        for stock in stocks_to_analyze:
+            stock_code = stock['code']
+            stock_name = stock['name']
             
-            # 8. 更新进度
-            progress['analyzed_stocks'].append(stock_code)
-            progress['last_date'] = datetime.now().strftime('%Y-%m-%d')
-            self.save_progress(progress)
+            result = self.analyze_stock(stock_code, stock_name, execution_mode='scheduled')
             
-            logger.info(f"✅ {stock_name} 分析完成并已发送邮件")
+            if result:
+                success_count += 1
+                
+                # 发送邮件（使用 mailer 模块）
+                from output.mailer import send_report
+                send_result = send_report(
+                    result['html_path'],
+                    stock_name,
+                    stock_code
+                )
+                if send_result:
+                    logger.info(f"邮件发送成功: {stock_name} -> {self.email_receiver}")
+                else:
+                    logger.warning(f"邮件发送失败: {stock_name}")
+            else:
+                failed_count += 1
+                logger.error(f"❌ {stock_name} 分析失败")
+        
+        # 9. 同步进度文件（从数据库）
+        sync_result = sync_progress_file(self.progress_path)
+        logger.info(f"进度已同步: {sync_result['total_analyzed']} 只股票")
+        
+        # 10. 汇总结果
+        total_count = len(stocks_to_analyze)
+        logger.info(f"{time_slot}分析完成: 成功 {success_count}/{total_count}, 失败 {failed_count}/{total_count}")
+        
+        if success_count > 0:
+            logger.info(f"✅ {time_slot}分析任务执行成功")
             return True
         else:
-            logger.error(f"❌ {stock_name} 分析失败")
+            logger.error(f"❌ {time_slot}分析任务执行失败")
             return False
 
 

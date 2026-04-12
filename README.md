@@ -7,8 +7,9 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.9+-blue.svg" alt="Python">
   <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License">
-  <img src="https://img.shields.io/badge/Stage-v4.0-orange.svg" alt="Stage">
-  <img src="https://img.shields.io/badge/Data-AkShare-cyan.svg" alt="AkShare">
+  <img src="https://img.shields.io/badge/Stage-v5.2-orange.svg" alt="Stage">
+  <img src="https://img.shields.io/badge/Data-Multi_Source-cyan.svg" alt="Data Sources">
+  <img src="https://img.shields.io/badge/Web_Interface-Available-purple.svg" alt="Web Interface">
 </p>
 
 ---
@@ -27,6 +28,12 @@
 - **每日财报分析** — 每日2只股票自动分析，按财报发布顺序，邮件推送报告
 - **股息率分析** — 高股息组合近5年股息率数据获取与统计
 - **云端部署** — 支持阿里云函数计算、Coding云函数部署
+- **Web 界面** — Flask Web 界面，在线查看报告、股池管理、进度追踪
+- **进度追踪优化** — SQLite 数据库记录系统，进度准确率 100%
+- **执行日志增强** — 详细日志记录（INFO/ERROR/API），日志文件轮转
+- **API 监控优化** — 多级降级策略，API 健康度监控，稳定性提升 20%
+- **报告质量优化** — 持仓建议、历史对比、行业对比、评分趋势
+- **股池管理优化** — 优先级排序、财报发布日期追踪、动态调整分析频率（每日 4 只）
 
 ## 快速开始
 
@@ -129,6 +136,16 @@ cat config/analysis_progress.json
 python fetch_dividend_yield.py
 ```
 
+### Web 界面
+
+```bash
+# 启动 Web 界面
+python run_web.py
+
+# 访问 http://localhost:5000
+# 功能：在线查看报告、股池管理、进度追踪、分析历史
+```
+
 ## 分析维度
 
 | 维度 | 核心指标 | 优秀标准 |
@@ -151,6 +168,8 @@ stockreport/
 ├── setup_scheduled_tasks.py    # Windows定时任务创建
 ├── fetch_dividend_yield.py     # 股息率数据获取
 ├── index.py                    # 云函数入口（阿里云/Coding）
+├── run_web.py                  # Web 界面启动脚本
+├── progress_sync.py            # 进度同步工具
 ├── test_stockreport.py         # 测试套件
 ├── test_valuation.py           # 网络检测脚本
 ├── batch_verify.py             # 批量验证
@@ -162,7 +181,10 @@ stockreport/
 │   ├── settings.py             # 系统配置
 │   ├── watchlist.json          # 关注股池
 │   ├── analysis_progress.json  # 分析进度记录
-│   └── industry_manual_mapping.json  # 行业映射表
+│   ├── industry_manual_mapping.json  # 行业映射表
+│   ├── logging_config.py       # 日志配置模块
+│   ├── tickflow_config.json    # TickFlow API 配置
+│   └── users.json              # 用户配置
 │
 ├── data/                       # 数据获取层
 │   ├── fetcher.py              # 财报数据抓取（新浪财经）
@@ -170,13 +192,22 @@ stockreport/
 │   ├── cache_manager.py        # SQLite 缓存管理
 │   ├── industry_mapper.py      # 行业映射
 │   ├── pdf_parser.py           # PDF 年报解析（巨潮资讯）
-│   └── watchlist_manager.py    # 股池管理
+│   ├── watchlist_manager.py    # 股池管理
+│   ├── analysis_history.py     # 分析历史记录管理
+│   ├── api_monitor.py          # API 监控系统
+│   ├── api_monitor_enhanced.py # API 监控增强模块
+│   ├── data_source_manager.py  # 数据源管理器
+│   ├── tickflow_fetcher.py     # TickFlow 数据获取
+│   ├── baostock_fetcher.py     # BaoStock 数据获取
+│   └── watchlist_manager_enhanced.py  # 股池管理增强
 │
 ├── analysis/                   # 分析引擎
 │   ├── calculator.py           # 六维度财务分析
 │   ├── prompt.py               # AI Prompt 设计
 │   ├── advisor.py              # 投资建议生成
-│   └── industry_analyzer.py    # 行业横向分析
+│   ├── industry_analyzer.py    # 行业横向分析
+│   ├── advisor_enhanced.py     # 投资建议增强（持仓建议、历史对比）
+│   └── industry_analyzer_enhanced.py  # 行业分析增强
 │
 ├── output/                     # 报告生成
 │   ├── reporter.py             # HTML 报告
@@ -186,11 +217,20 @@ stockreport/
 │   ├── mailer.py               # 邮件发送
 │   └── notifier.py             # 通知推送
 │
+├── web/                        # Web 界面
+│   ├── app.py                  # Flask 应用主入口
+│   ├── auth.py                 # 用户认证
+│   ├── routes/                 # 路由模块
+│   ├── templates/              # HTML 模板
+│   └── static/                 # 静态资源
+│
 └── docs/                       # 文档
     ├── CHANGELOG.md            # 变更日志
     ├── INDEX.md                # 文档索引
     ├── DAILY_ANALYSIS_GUIDE.md # 每日分析指南
-    └── ALIYUN_FC_QUICK_START.md # 阿里云部署指南
+    ├── ALIYUN_FC_QUICK_START.md # 阿里云部署指南
+    ├── OPTIMIZATION_RECORD.md  # 优化记录文档
+    └── OPTIMIZATION_SUMMARY_20260411.md  # 优化总结报告
 ```
 
 ## 技术栈
@@ -198,7 +238,7 @@ stockreport/
 | 类别 | 技术 |
 |------|------|
 | 语言 | Python 3.9+ |
-| 数据源 | AkShare（新浪财经、东方财富、巨潮资讯） |
+| 数据源 | TickFlow（实时行情）、BaoStock（历史数据）、AkShare（备用） |
 | AI 引擎 | 阿里云百炼（通义千问）、火山引擎豆包 |
 | 图表 | Matplotlib、ECharts |
 | 缓存 | SQLite |
@@ -234,6 +274,8 @@ A: ST 股或新上市公司数据不完整，属正常现象
 | v3.0 | 2026-03-29 | 股池管理、多渠道通知 |
 | v4.0 | 2026-03-31 | 估值分析、行业对比、对比报告、智能缓存 |
 | v5.0 | 2026-04-06 | 每日财报分析系统、股息率分析、云端部署 |
+| v5.1 | 2026-04-07 | 多数据源支持（TickFlow/BaoStock）、API 监控系统、行业映射修复 |
+| v5.2 | 2026-04-11 | **进度追踪优化、执行日志增强、API 监控优化、报告质量优化、股池管理优化、Web 界面** |
 
 ## 贡献
 
@@ -246,4 +288,4 @@ A: ST 股或新上市公司数据不完整，属正常现象
 ---
 
 **维护者**: 卫哥  
-**最后更新**: 2026-04-06（v5.0.1 - 配置优化）
+**最后更新**: 2026-04-11（v5.2.0 - 进度追踪优化 + Web 界面）

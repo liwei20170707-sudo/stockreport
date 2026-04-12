@@ -6,6 +6,8 @@ valuation_fetcher.py - 实时行情 + 估值分析（第四阶段 Task 2）【�
   2. 添加备用数据源（东方财富 → 新浪财经）
   3. 总股本缓存（因为总股本变化频率很低）
   4. 当实时价格获取失败时，使用历史收盘价作为替代
+  5. 集成 API 监控模块，防止请求频率过高被封禁
+  6. 集成 TickFlow 和 BaoStock 数据源，解决东方财富 API 不稳定问题
 """
 
 from __future__ import annotations
@@ -21,6 +23,9 @@ from typing import Any, Optional
 import akshare as ak
 import numpy as np
 import pandas as pd
+
+# 导入 API 监控模块
+from .api_monitor import get_api_monitor, monitor_api_call
 
 logger = logging.getLogger(__name__)
 
@@ -113,13 +118,50 @@ def _save_shares_cache(cache: dict) -> None:
 # 数据获取（带重试和降级）
 # ---------------------------------------------------------------------------
 
+@monitor_api_call("eastmoney_bid_ask")
+def _fetch_bid_ask_price(symbol: str) -> Optional[float]:
+    """内部函数：调用东方财富 bid_ask API（带监控）"""
+    df = ak.stock_bid_ask_em(symbol=symbol)
+    if df is None or df.empty:
+        raise ValueError("返回空数据")
+    
+    row = df[df["item"].str.contains("最新", na=False)]
+    if row.empty:
+        for _, r in df.iterrows():
+            if "最新" in str(r.get("item", "")):
+                price = _safe(r["value"])
+                if not math.isnan(price):
+                    return price
+        raise ValueError("未找到最新价格字段")
+    
+    price = _safe(row.iloc[0]["value"])
+    if not math.isnan(price):
+        return price
+    return None
+
+
+@monitor_api_call("eastmoney_spot")
+def _fetch_spot_price(symbol: str) -> Optional[float]:
+    """内部函数：调用东方财富 spot API（带监控）"""
+    df = ak.stock_zh_a_spot_em()
+    if df is not None and not df.empty:
+        row = df[df["代码"] == symbol]
+        if not row.empty:
+            price = float(row.iloc[0]["最新价"])
+            if not math.isnan(price) and price > 0:
+                return price
+    return None
+
+
 def fetch_realtime_price(symbol: str, retry: int = 3) -> Optional[float]:
     """
-    获取个股实时最新价（带重试机制 + 备用数据源）。
+    获取个股实时最新价（带重试机制 + 备用数据源 + API 监控 + 新数据源）。
     
     数据源优先级：
-      1. 东方财富 stock_bid_ask_em（主数据源）
-      2. 东方财富 stock_zh_a_spot_em（备用）
+      1. TickFlow（实时行情，高质量）
+      2. BaoStock（最新收盘价，稳定）
+      3. 东方财富 stock_bid_ask_em（备用）
+      4. 东方财富 stock_zh_a_spot_em（备用）
     
     Args:
         symbol: 6 位股票代码
@@ -128,25 +170,40 @@ def fetch_realtime_price(symbol: str, retry: int = 3) -> Optional[float]:
     Returns:
         最新价（元），失败返回 None
     """
-    # ========== 数据源 1: 东方财富 stock_bid_ask_em ==========
+    monitor = get_api_monitor()
+    
+    # ========== 数据源 1: TickFlow（实时行情）==========
+    try:
+        from .tickflow_fetcher import TickFlowFetcher
+        tickflow = TickFlowFetcher()
+        price = tickflow.fetch_latest_close(symbol)
+        if price:
+            logger.info("[估值] %s 实时价格 = %.2f (TickFlow)", symbol, price)
+            return price
+    except Exception as e:
+        logger.debug("[估值] TickFlow 获取失败: %s", e)
+    
+    # ========== 数据源 2: BaoStock（最新收盘价）==========
+    try:
+        from .baostock_fetcher import BaoStockFetcher
+        baostock = BaoStockFetcher()
+        price = baostock.fetch_latest_close(symbol)
+        if price:
+            logger.info("[估值] %s 最新收盘价 = %.2f (BaoStock)", symbol, price)
+            return price
+    except Exception as e:
+        logger.debug("[估值] BaoStock 获取失败: %s", e)
+    
+    # ========== 数据源 3: 东方财富 stock_bid_ask_em ==========
     for attempt in range(retry):
         try:
-            df = ak.stock_bid_ask_em(symbol=symbol)
-            if df is None or df.empty:
-                raise ValueError("返回空数据")
+            # 检查频率限制
+            if not monitor.wait_for_rate_limit("eastmoney_bid_ask"):
+                logger.warning("[估值] 东方财富 bid_ask API 不健康，跳过")
+                break
             
-            row = df[df["item"].str.contains("最新", na=False)]
-            if row.empty:
-                for _, r in df.iterrows():
-                    if "最新" in str(r.get("item", "")):
-                        price = _safe(r["value"])
-                        if not math.isnan(price):
-                            logger.info("[估值] %s 实时价格 = %.2f (东方财富 bid_ask)", symbol, price)
-                            return price
-                raise ValueError("未找到最新价格字段")
-            
-            price = _safe(row.iloc[0]["value"])
-            if not math.isnan(price):
+            price = _fetch_bid_ask_price(symbol)
+            if price is not None:
                 logger.info("[估值] %s 实时价格 = %.2f (东方财富 bid_ask)", symbol, price)
                 return price
             
@@ -160,15 +217,15 @@ def fetch_realtime_price(symbol: str, retry: int = 3) -> Optional[float]:
     
     # ========== 数据源 2: 东方财富 stock_zh_a_spot_em ==========
     try:
-        logger.info("[估值] 切换到备用数据源：东方财富 stock_zh_a_spot_em")
-        df = ak.stock_zh_a_spot_em()
-        if df is not None and not df.empty:
-            row = df[df["代码"] == symbol]
-            if not row.empty:
-                price = float(row.iloc[0]["最新价"])
-                if not math.isnan(price) and price > 0:
-                    logger.info("[估值] %s 实时价格 = %.2f (东方财富 spot)", symbol, price)
-                    return price
+        # 检查频率限制
+        if monitor.wait_for_rate_limit("eastmoney_spot"):
+            logger.info("[估值] 切换到备用数据源：东方财富 stock_zh_a_spot_em")
+            price = _fetch_spot_price(symbol)
+            if price is not None:
+                logger.info("[估值] %s 实时价格 = %.2f (东方财富 spot)", symbol, price)
+                return price
+        else:
+            logger.warning("[估值] 东方财富 spot API 不健康，跳过")
     except Exception as e:
         logger.warning("[估值] 东方财富 spot 失败：%s", e)
     
@@ -177,9 +234,15 @@ def fetch_realtime_price(symbol: str, retry: int = 3) -> Optional[float]:
     return None
 
 
+@monitor_api_call("eastmoney_individual_info")
+def _fetch_individual_info(symbol: str) -> Optional[pd.DataFrame]:
+    """内部函数：调用东方财富个股资料 API（带监控）"""
+    return ak.stock_individual_info_em(symbol=symbol)
+
+
 def fetch_total_shares(symbol: str, retry: int = 3) -> Optional[float]:
     """
-    获取总股本（股）（带重试机制 + 缓存 + 降级策略）。
+    获取总股本（股）（带重试机制 + 缓存 + 降级策略 + API 监控）。
     
     Args:
         symbol: 6 位股票代码
@@ -188,6 +251,8 @@ def fetch_total_shares(symbol: str, retry: int = 3) -> Optional[float]:
     Returns:
         总股本（股），失败返回 None
     """
+    monitor = get_api_monitor()
+    
     # 1. 先查缓存
     cache = _load_shares_cache()
     cache_key = f"{symbol}"
@@ -201,7 +266,12 @@ def fetch_total_shares(symbol: str, retry: int = 3) -> Optional[float]:
     # 2. 缓存失效，重新获取
     for attempt in range(retry):
         try:
-            df = ak.stock_individual_info_em(symbol=symbol)
+            # 检查频率限制
+            if not monitor.wait_for_rate_limit("eastmoney_individual_info"):
+                logger.warning("[估值] 东方财富个股资料 API 不健康，跳过")
+                break
+            
+            df = _fetch_individual_info(symbol)
             if df is None or df.empty:
                 raise ValueError("返回空数据")
             
@@ -246,9 +316,26 @@ def fetch_total_shares(symbol: str, retry: int = 3) -> Optional[float]:
     return None
 
 
+@monitor_api_call("eastmoney_hist")
+def _fetch_hist_price_api(symbol: str, start_date: str, end_date: str) -> Optional[pd.DataFrame]:
+    """内部函数：调用东方财富历史行情 API（带监控）"""
+    return ak.stock_zh_a_hist(
+        symbol=symbol,
+        period="daily",
+        start_date=start_date,
+        end_date=end_date,
+        adjust="",
+    )
+
+
 def fetch_hist_price(symbol: str, years: int = 3, retry: int = 3) -> Optional[pd.DataFrame]:
     """
-    获取个股历史日线收盘价（近 N 年）（带重试机制 + 缓存）。
+    获取个股历史日线收盘价（近 N 年）（带重试机制 + 缓存 + API 监控 + 新数据源）。
+    
+    数据源优先级：
+      1. TickFlow（高质量数据）
+      2. BaoStock（稳定可靠）
+      3. 东方财富 stock_zh_a_hist（备用）
     
     Args:
         symbol: 6 位股票代码
@@ -258,6 +345,35 @@ def fetch_hist_price(symbol: str, years: int = 3, retry: int = 3) -> Optional[pd
     Returns:
         DataFrame，列：date, close，按日期升序
     """
+    monitor = get_api_monitor()
+    
+    # ========== 数据源 1: TickFlow ==========
+    try:
+        from .tickflow_fetcher import TickFlowFetcher
+        tickflow = TickFlowFetcher()
+        df = tickflow.fetch_hist_klines(symbol, count=years * 365)
+        if df is not None and not df.empty:
+            # 转换为标准格式
+            df = df.rename(columns={'timestamp': 'date'})
+            if 'date' in df.columns:
+                df['date'] = pd.to_datetime(df['date'], unit='ms')
+            logger.info("[估值] %s 获取 %d 年历史价格（TickFlow），共 %d 条", symbol, years, len(df))
+            return df[['date', 'close']] if 'close' in df.columns else df
+    except Exception as e:
+        logger.debug("[估值] TickFlow 获取历史价格失败: %s", e)
+    
+    # ========== 数据源 2: BaoStock ==========
+    try:
+        from .baostock_fetcher import BaoStockFetcher
+        baostock = BaoStockFetcher()
+        df = baostock.fetch_hist_price(symbol, years=years)
+        if df is not None and not df.empty:
+            logger.info("[估值] %s 获取 %d 年历史价格（BaoStock），共 %d 条", symbol, years, len(df))
+            return df[['date', 'close']] if 'close' in df.columns else df
+    except Exception as e:
+        logger.debug("[估值] BaoStock 获取历史价格失败: %s", e)
+    
+    # ========== 数据源 3: 东方财富 stock_zh_a_hist ==========
     # 1. 先查缓存（缓存文件：data/cache/hist_price_{symbol}.pkl）
     cache_dir = os.path.join(os.path.dirname(__file__), "cache")
     cache_file = os.path.join(cache_dir, f"hist_price_{symbol}.pkl")
@@ -278,15 +394,15 @@ def fetch_hist_price(symbol: str, years: int = 3, retry: int = 3) -> Optional[pd
     # 2. 网络请求
     for attempt in range(retry):
         try:
+            # 检查频率限制
+            if not monitor.wait_for_rate_limit("eastmoney_hist"):
+                logger.warning("[估值] 东方财富历史行情 API 不健康，跳过")
+                break
+            
             start_date = (datetime.now() - timedelta(days=years * 365)).strftime("%Y%m%d")
             end_date   = datetime.now().strftime("%Y%m%d")
-            df = ak.stock_zh_a_hist(
-                symbol=symbol,
-                period="daily",
-                start_date=start_date,
-                end_date=end_date,
-                adjust="",
-            )
+            
+            df = _fetch_hist_price_api(symbol, start_date, end_date)
             if df is None or df.empty:
                 raise ValueError("返回空数据")
             
