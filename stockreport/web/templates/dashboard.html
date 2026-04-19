@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - A股智能财报分析师</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <span class="nav-title">A股智能财报分析师</span>
+        <span class="nav-user">用户: {{ current_user.username }}</span>
+        <a href="{{ url_for('login.logout') }}" class="nav-logout">登出</a>
+    </nav>
+
+    <div class="dashboard-container">
+        <h1>财报分析 Dashboard</h1>
+
+        <div class="analyze-form">
+            <h2>股票分析</h2>
+            <form method="POST" action="{{ url_for('dashboard.analyze_stock') }}">
+                <div class="form-group">
+                    <label for="stock_code">股票代码</label>
+                    <input type="text" id="stock_code" name="stock_code"
+                           placeholder="例如: 600519" required>
+                </div>
+                <button type="submit" class="analyze-btn">开始分析</button>
+            </form>
+        </div>
+
+        {% if result %}
+        <div class="result-area">
+            <h2>分析结果</h2>
+            <pre>{{ result }}</pre>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

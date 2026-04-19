@@ -1,0 +1,69 @@
+{
+  "rss_sources": [
+    {
+      "name": "36 氪 AI 频道",
+      "url": "https://36kr.com/feed",
+      "category": "media",
+      "weight": 0.9,
+      "enabled": true
+    },
+    {
+      "name": "IT 之家",
+      "url": "https://www.ithome.com/rss",
+      "category": "media",
+      "weight": 0.8,
+      "enabled": true
+    },
+    {
+      "name": "MIT Technology Review",
+      "url": "https://www.technologyreview.com/feed/",
+      "category": "media",
+      "weight": 0.9,
+      "enabled": true
+    },
+    {
+      "name": "VentureBeat AI",
+      "url": "https://venturebeat.com/category/ai/feed/",
+      "category": "media",
+      "weight": 0.7,
+      "enabled": true
+    },
+    {
+      "name": "Hacker News",
+      "url": "https://hnrss.org/frontpage",
+      "category": "media",
+      "weight": 0.7,
+      "enabled": true
+    },
+    {
+      "name": "量子位",
+      "url": "https://rsshub.app/qbitai",
+      "category": "media",
+      "weight": 0.8,
+      "enabled": true
+    }
+  ],
+  "scraping_sources": [
+    {
+      "name": "Anthropic Blog",
+      "url": "https://www.anthropic.com/news",
+      "category": "official",
+      "weight": 1.0,
+      "enabled": true
+    },
+    {
+      "name": "Google AI Blog",
+      "url": "https://blog.google/technology/ai/",
+      "category": "official",
+      "weight": 1.0,
+      "enabled": true
+    },
+    {
+      "name": "Microsoft AI Blog",
+      "url": "https://blogs.microsoft.com/ai/",
+      "category": "official",
+      "weight": 1.0,
+      "enabled": true
+    }
+  ]
+}

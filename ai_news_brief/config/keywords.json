@@ -1,0 +1,18 @@
+{
+  "primary_keywords": [
+    "GPT", "Claude", "LLM", "大模型", "AI 模型",
+    "Agent", "智能体", "AutoGPT", "LangChain",
+    "OpenAI", "Anthropic", "Google AI", "百度 AI", "阿里云",
+    "Transformer", "MoE", "RAG", "Fine-tuning", "微调"
+  ],
+  "secondary_keywords": [
+    "模型升级", "新模型", "性能测评", "HELM",
+    "模型安全", "信息安全", "价格调整", "涨价", "降价",
+    "应用范例", "落地案例", "商业应用", "API",
+    "多模态", "图像生成", "视频生成", "语音合成",
+    "强化学习", "RLHF", "对齐", "幻觉"
+  ],
+  "blacklist_keywords": [
+    "招聘", "求职", "广告", "推广", "培训", "课程"
+  ]
+}

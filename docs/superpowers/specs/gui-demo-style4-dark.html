@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>财务数据处理工作台 - 样式4：深色主题风格</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "SF Pro Display", -apple-system, sans-serif;
+            background: #0d1117;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        /* 主色调：深色系 + 蓝色高亮 */
+        .main-window {
+            max-width: 1050px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+
+        /* 标题栏 */
+        .title-bar {
+            background: #21262d;
+            padding: 18px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #30363d;
+            border-radius: 12px 12px 0 0;
+        }
+        .title-bar h1 {
+            font-size: 18px;
+            color: #f0f6fc;
+            font-weight: 500;
+        }
+        .title-bar .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .title-bar .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #58a6ff 0%, #1f6feb 100%);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+        .title-bar .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        .title-bar .nav-link {
+            color: #8b949e;
+            font-size: 14px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .title-bar .nav-link:hover { color: #58a6ff; }
+
+        /* 模块导航 - 标签式 */
+        .modules-nav {
+            padding: 0 25px;
+            background: #161b22;
+            border-bottom: 1px solid #30363d;
+        }
+        .modules-tabs {
+            display: flex;
+            gap: 0;
+        }
+        .module-tab {
+            padding: 14px 20px;
+            color: #8b949e;
+            font-size: 14px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .module-tab:hover { color: #f0f6fc; }
+        .module-tab.active {
+            color: #f0f6fc;
+            border-bottom-color: #58a6ff;
+            background: rgba(88, 166, 255, 0.1);
+        }
+        .module-tab .icon { font-size: 16px; }
+        .module-tab .status {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            background: #30363d;
+            color: #8b949e;
+        }
+        .module-tab.active .status { background: #238636; color: #f0f6fc; }
+
+        /* 主内容区 */
+        .main-content {
+            padding: 25px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+
+        /* 左侧：功能面板 */
+        .functions-panel {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        /* 功能分组 */
+        .func-group {
+            margin-bottom: 20px;
+        }
+        .func-group-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #21262d;
+        }
+        .func-group-title {
+            font-size: 12px;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .func-group-badge {
+            font-size: 10px;
+            color: #58a6ff;
+            background: rgba(88, 166, 255, 0.15);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .func-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .func-item:hover { background: #21262d; }
+        .func-item.active {
+            background: rgba(88, 166, 255, 0.15);
+            border: 1px solid #58a6ff;
+        }
+        .func-item .toggle {
+            width: 14px;
+            height: 14px;
+            border: 1px solid #30363d;
+            border-radius: 3px;
+            margin-right: 10px;
+            transition: all 0.15s;
+        }
+        .func-item.active .toggle {
+            background: #58a6ff;
+            border-color: #58a6ff;
+        }
+        .func-item.active .toggle::after {
+            content: '✓';
+            color: #0d1117;
+            font-size: 10px;
+            display: flex;
+            justify-content: center;
+            line-height: 13px;
+        }
+        .func-item .name {
+            font-size: 13px;
+            color: #c9d1d9;
+        }
+        .func-item .shortcut {
+            font-size: 11px;
+            color: #6e7681;
+            margin-left: auto;
+        }
+
+        /* 右侧：信息面板 */
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* 文件信息 */
+        .file-card {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        .card-title {
+            font-size: 11px;
+            color: #8b949e;
+            margin-bottom: 10px;
+        }
+        .file-info {
+            font-size: 13px;
+            color: #c9d1d9;
+        }
+        .file-info .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+        }
+        .file-info .value {
+            color: #58a6ff;
+        }
+        .file-info .highlight {
+            color: #238636;
+            font-weight: 500;
+        }
+
+        /* 统计卡片 */
+        .stats-card {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .stat-box {
+            text-align: center;
+            padding: 10px;
+            background: #21262d;
+            border-radius: 6px;
+        }
+        .stat-box .num {
+            font-size: 18px;
+            color: #58a6ff;
+            font-weight: 500;
+        }
+        .stat-box .label {
+            font-size: 10px;
+            color: #8b949e;
+        }
+
+        /* 执行按钮 */
+        .execute-bar {
+            padding: 20px 25px;
+            background: #21262d;
+            border-top: 1px solid #30363d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .execute-bar .selected-info {
+            font-size: 12px;
+            color: #8b949e;
+        }
+        .execute-bar .selected-info strong {
+            color: #58a6ff;
+        }
+        .execute-bar .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-run {
+            background: #238636;
+            color: #f0f6fc;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .btn-run:hover { background: #2ea043; }
+        .btn-secondary {
+            background: #21262d;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .btn-secondary:hover { background: #30363d; }
+
+        /* 日志区 */
+        .log-section {
+            padding: 20px 25px;
+            background: #0d1117;
+        }
+        .log-title {
+            font-size: 12px;
+            color: #8b949e;
+            margin-bottom: 10px;
+        }
+        .log-output {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 12px;
+            font-family: "Consolas", "SF Mono", monospace;
+            font-size: 12px;
+            color: #c9d1d9;
+            max-height: 80px;
+            overflow-y: auto;
+        }
+        .log-line { margin: 4px 0; line-height: 1.4; }
+        .log-time { color: #6e7681; }
+        .log-msg { color: #c9d1d9; }
+        .log-success { color: #238636; }
+        .log-warning { color: #d29922; }
+
+        /* 样式说明 */
+        .style-note {
+            margin: 25px;
+            padding: 20px;
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+        }
+        .style-note h3 { color: #58a6ff; margin-bottom: 12px; }
+        .style-note ul { margin-left: 20px; font-size: 13px; color: #c9d1d9; }
+        .style-note li { margin: 6px 0; }
+    </style>
+</head>
+<body>
+    <div class="main-window">
+        <!-- 标题栏 -->
+        <div class="title-bar">
+            <div class="logo">
+                <div class="logo-icon">⚡</div>
+                <h1>财务数据处理工作台</h1>
+            </div>
+            <div class="nav-links">
+                <span class="nav-link">文件</span>
+                <span class="nav-link">设置</span>
+                <span class="nav-link">帮助</span>
+            </div>
+        </div>
+
+        <!-- 模块导航 -->
+        <div class="modules-nav">
+            <div class="modules-tabs">
+                <div class="module-tab active">
+                    <span class="icon">🧹</span> 数据清洗
+                    <span class="status">active</span>
+                </div>
+                <div class="module-tab">
+                    <span class="icon">🔗</span> 数据合并
+                    <span class="status">planned</span>
+                </div>
+                <div class="module-tab">
+                    <span class="icon">✂️</span> 数据拆分
+                    <span class="status">planned</span>
+                </div>
+                <div class="module-tab">
+                    <span class="icon">🔄</span> 数据转换
+                    <span class="status">planned</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主内容 -->
+        <div class="main-content">
+            <!-- 功能面板 -->
+            <div class="functions-panel">
+                <div class="func-group">
+                    <div class="func-group-header">
+                        <span class="func-group-title">基础清洗</span>
+                        <span class="func-group-badge">4项</span>
+                    </div>
+                    <div class="func-item active">
+                        <div class="toggle"></div>
+                        <span class="name">去除重复行</span>
+                        <span class="shortcut">Ctrl+D</span>
+                    </div>
+                    <div class="func-item active">
+                        <div class="toggle"></div>
+                        <span class="name">去除特定字符</span>
+                    </div>
+                    <div class="func-item">
+                        <div class="toggle"></div>
+                        <span class="name">删除全零值行</span>
+                    </div>
+                    <div class="func-item">
+                        <div class="toggle"></div>
+                        <span class="name">重置行号列</span>
+                    </div>
+                </div>
+
+                <div class="func-group">
+                    <div class="func-group-header">
+                        <span class="func-group-title">格式统一</span>
+                        <span class="func-group-badge">5项</span>
+                    </div>
+                    <div class="func-item">
+                        <div class="toggle"></div>
+                        <span class="name">日期格式标准化</span>
+                    </div>
+                    <div class="func-item active">
+                        <div class="toggle"></div>
+                        <span class="name">数值格式统一</span>
+                    </div>
+                    <div class="func-item">
+                        <div class="toggle"></div>
+                        <span class="name">列名规范化</span>
+                    </div>
+                </div>
+
+                <div class="func-group">
+                    <div class="func-group-header">
+                        <span class="func-group-title">字符串处理</span>
+                        <span class="func-group-badge">4项</span>
+                    </div>
+                    <div class="func-item">
+                        <div class="toggle"></div>
+                        <span class="name">提取子串</span>
+                    </div>
+                    <div class="func-item">
+                        <div class="toggle"></div>
+                        <span class="name">拆分列</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 信息面板 -->
+            <div class="info-panel">
+                <div class="file-card">
+                    <div class="card-title">当前文件</div>
+                    <div class="file-info">
+                        <div class="row">
+                            <span>文件名</span>
+                            <span class="value">银行流水.xlsx</span>
+                        </div>
+                        <div class="row">
+                            <span>行数</span>
+                            <span class="value">1000</span>
+                        </div>
+                        <div class="row">
+                            <span>列数</span>
+                            <span class="value">15</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="card-title">数据质量</div>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="num">23</div>
+                            <div class="label">重复行</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="num">5</div>
+                            <div class="label">全零行</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="num">85</div>
+                            <div class="label">质量分</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="num highlight">3</div>
+                            <div class="label">已选</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 执行区 -->
+        <div class="execute-bar">
+            <span class="selected-info">已选择 <strong>3</strong> 个清洗功能</span>
+            <div class="btn-group">
+                <button class="btn-secondary">保存配置</button>
+                <button class="btn-secondary">预览结果</button>
+                <button class="btn-run">执行清洗</button>
+            </div>
+        </div>
+
+        <!-- 日志区 -->
+        <div class="log-section">
+            <div class="log-title">执行日志</div>
+            <div class="log-output">
+                <div class="log-line"><span class="log-time">[10:30:15]</span> <span class="log-msg">加载文件: 银行流水.xlsx</span></div>
+                <div class="log-line"><span class="log-time">[10:30:18]</span> <span class="log-msg">执行: 去除重复行...</span></div>
+                <div class="log-line"><span class="log-time">[10:30:22]</span> <span class="log-success">完成: 删除23行重复数据 ✓</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 样式说明 -->
+    <div class="style-note">
+        <h3>样式4：深色主题风格</h3>
+        <ul>
+            <li><strong>设计理念</strong>：类似VSCode/GitHub深色主题，适合长时间工作，保护视力</li>
+            <li><strong>配色方案</strong>：深灰背景(#0d1117)，蓝色高亮(#58a6ff)，绿色成功(#238636)</li>
+            <li><strong>适用人群</strong>：程序员背景的财务人员、长时间使用软件的用户</li>
+            <li><strong>交互特点</strong>：双栏布局（功能列表+信息面板），快捷键提示</li>
+            <li><strong>特色功能</strong>：低对比度设计、护眼模式、键盘友好</li>
+        </ul>
+    </div>
+</body>
+</html>

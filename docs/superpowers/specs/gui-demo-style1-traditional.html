@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>财务数据处理工作台 - 样式1：传统专业风格</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", Arial, sans-serif; background: #f0f0f0; padding: 20px; }
+
+        /* 主色调：传统蓝色系 */
+        .main-window {
+            max-width: 900px;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        /* 标题栏 - Office风格 */
+        .title-bar {
+            background: linear-gradient(180deg, #0078D4 0%, #005A9E 100%);
+            color: white;
+            padding: 12px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .title-bar .buttons { font-size: 14px; }
+        .title-bar .buttons span {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 3px;
+            margin-left: 8px;
+            cursor: pointer;
+        }
+
+        /* 模块导航区 */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .module-card {
+            background: white;
+            border: 2px solid #0078D4;
+            border-radius: 4px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .module-card:hover {
+            background: #E8F4FC;
+            border-color: #005A9E;
+        }
+        .module-card.active {
+            background: #0078D4;
+            color: white;
+        }
+        .module-card .icon { font-size: 32px; margin-bottom: 8px; }
+        .module-card .name { font-size: 14px; font-weight: bold; }
+        .module-card .btn {
+            background: #0078D4;
+            color: white;
+            border: none;
+            padding: 6px 20px;
+            border-radius: 3px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        .module-card.active .btn { background: white; color: #0078D4; }
+
+        /* 分隔线 */
+        .divider {
+            height: 1px;
+            background: #ccc;
+            margin: 10px 20px;
+        }
+
+        /* 功能选项区 - 传统表单风格 */
+        .options-section {
+            padding: 15px 20px;
+        }
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #0078D4;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #0078D4;
+            padding-bottom: 5px;
+        }
+
+        .checkbox-group {
+            margin: 10px 0;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            border: 1px solid #ddd;
+            margin-bottom: 6px;
+            background: #fafafa;
+        }
+        .checkbox-item input { margin-right: 10px; }
+        .checkbox-item label { font-size: 13px; }
+
+        .sub-options {
+            padding: 8px 20px;
+            background: #f0f0f0;
+            border-left: 3px solid #0078D4;
+            margin: 5px 0 5px 20px;
+        }
+        .radio-item { display: inline-flex; align-items: center; margin-right: 20px; }
+        .radio-item input { margin-right: 5px; }
+
+        /* 数据预览区 */
+        .preview-box {
+            background: #f5f5f5;
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin: 15px 20px;
+        }
+        .preview-title { font-weight: bold; color: #333; margin-bottom: 10px; }
+        .preview-stats { font-size: 12px; color: #666; }
+        .preview-stats .row { margin: 5px 0; }
+        .preview-stats .highlight { color: #0078D4; font-weight: bold; }
+
+        /* 操作按钮区 */
+        .action-buttons {
+            padding: 15px 20px;
+            background: #f0f0f0;
+            display: flex;
+            gap: 10px;
+        }
+        .btn-primary {
+            background: #0078D4;
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-secondary {
+            background: white;
+            color: #333;
+            border: 1px solid #ccc;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* 日志区 */
+        .log-section {
+            padding: 15px 20px;
+            background: #f5f5f5;
+        }
+        .log-box {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 10px;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            height: 100px;
+            overflow-y: auto;
+            border-radius: 3px;
+        }
+        .log-entry { margin: 3px 0; }
+        .log-time { color: #569cd6; }
+        .log-success { color: #4ec9b0; }
+
+        /* 样式说明 */
+        .style-note {
+            margin: 20px;
+            padding: 15px;
+            background: #E8F4FC;
+            border: 1px solid #0078D4;
+            border-radius: 4px;
+        }
+        .style-note h3 { color: #0078D4; margin-bottom: 10px; }
+        .style-note ul { margin-left: 20px; font-size: 13px; }
+        .style-note li { margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <div class="main-window">
+        <!-- 标题栏 -->
+        <div class="title-bar">
+            <span>财务数据处理工作台</span>
+            <div class="buttons">
+                <span>设置</span>
+                <span>帮助</span>
+            </div>
+        </div>
+
+        <!-- 模块导航 -->
+        <div class="modules-grid">
+            <div class="module-card active">
+                <div class="icon">🧹</div>
+                <div class="name">数据清洗</div>
+                <button class="btn">启动</button>
+            </div>
+            <div class="module-card">
+                <div class="icon">🔗</div>
+                <div class="name">数据合并</div>
+                <button class="btn">启动</button>
+            </div>
+            <div class="module-card">
+                <div class="icon">✂️</div>
+                <div class="name">数据拆分</div>
+                <button class="btn">启动</button>
+            </div>
+            <div class="module-card">
+                <div class="icon">🔄</div>
+                <div class="name">数据转换</div>
+                <button class="btn">启动</button>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- 功能选项 -->
+        <div class="options-section">
+            <div class="section-title">基础清洗选项</div>
+
+            <div class="checkbox-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="dup">
+                    <label for="dup">去除重复行</label>
+                </div>
+                <div class="sub-options">
+                    <span class="radio-item"><input type="radio" name="dup-mode"> 保留第一个</span>
+                    <span class="radio-item"><input type="radio" name="dup-mode"> 保留最后一个</span>
+                    <span class="radio-item"><input type="radio" name="dup-mode"> 全部删除</span>
+                </div>
+
+                <div class="checkbox-item">
+                    <input type="checkbox" id="space">
+                    <label for="space">去除首尾空格</label>
+                </div>
+
+                <div class="checkbox-item">
+                    <input type="checkbox" id="zero">
+                    <label for="zero">删除全零值行</label>
+                </div>
+
+                <div class="checkbox-item">
+                    <input type="checkbox" id="rownum">
+                    <label for="rownum">重置行号列</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据预览 -->
+        <div class="preview-box">
+            <div class="preview-title">数据预览</div>
+            <div class="preview-stats">
+                <div class="row">原始数据：<span class="highlight">1000行 × 15列</span></div>
+                <div class="row">• 重复行：23行</div>
+                <div class="row">• 全零值行：5行</div>
+                <div class="row">预览清洗结果：<span class="highlight">972行 × 15列</span></div>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-buttons">
+            <button class="btn-primary">执行清洗</button>
+            <button class="btn-secondary">保存配置</button>
+            <button class="btn-secondary">加载配置</button>
+            <button class="btn-secondary">查看日志</button>
+        </div>
+
+        <!-- 日志区 -->
+        <div class="log-section">
+            <div class="log-box">
+                <div class="log-entry"><span class="log-time">[2026-04-12 10:30]</span> 开始处理...</div>
+                <div class="log-entry"><span class="log-time">[2026-04-12 10:31]</span> 数据清洗完成，删除23行重复数据</div>
+                <div class="log-entry"><span class="log-success">[2026-04-12 10:31]</span> ✓ 处理完成！</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 样式说明 -->
+    <div class="style-note">
+        <h3>样式1：传统专业风格</h3>
+        <ul>
+            <li><strong>设计理念</strong>：模仿Office/Excel的经典蓝色风格，专业稳重</li>
+            <li><strong>配色方案</strong>：主色调蓝色(#0078D4)，白色背景，灰色分隔</li>
+            <li><strong>适用人群</strong>：习惯Office软件的传统财务人员，追求专业感</li>
+            <li><strong>交互特点</strong>：表格式布局，清晰的边框分隔，传统的表单控件</li>
+        </ul>
+    </div>
+</body>
+</html>

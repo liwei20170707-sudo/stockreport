@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>财务数据处理工作台 - 样式3：简约清新风格</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #e8f5e9;
+            padding: 40px;
+            min-height: 100vh;
+        }
+
+        /* 主色调：清新绿色 */
+        .main-window {
+            max-width: 950px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(76, 175, 80, 0.1);
+        }
+
+        /* 标题栏 - 极简风格 */
+        .title-bar {
+            padding: 25px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e8f5e9;
+        }
+        .title-bar h1 {
+            font-size: 24px;
+            font-weight: 300;
+            color: #2e7d32;
+            letter-spacing: 2px;
+        }
+        .title-bar .subtitle {
+            font-size: 12px;
+            color: #81c784;
+            margin-top: 4px;
+        }
+        .title-bar .actions {
+            display: flex;
+            gap: 15px;
+        }
+        .title-bar .action-btn {
+            background: #e8f5e9;
+            color: #4caf50;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .title-bar .action-btn:hover { background: #c8e6c9; }
+
+        /* 模块导航 - 简约列表 */
+        .modules-section {
+            padding: 30px 35px;
+        }
+        .modules-row {
+            display: flex;
+            gap: 12px;
+        }
+        .module-tab {
+            background: #f5f5f5;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .module-tab:hover { background: #e8f5e9; color: #4caf50; }
+        .module-tab.active {
+            background: #4caf50;
+            color: white;
+        }
+        .module-tab .icon { font-size: 18px; }
+
+        /* 功能区 - 左右分栏 */
+        .content-area {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            padding: 25px 35px;
+            gap: 25px;
+        }
+
+        /* 左侧：功能树 */
+        .function-tree {
+            background: #fafafa;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .tree-title {
+            font-size: 12px;
+            color: #9e9e9e;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        .tree-item {
+            padding: 10px 12px;
+            margin: 4px 0;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #424242;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+        .tree-item:hover { background: #e8f5e9; }
+        .tree-item.selected {
+            background: #4caf50;
+            color: white;
+        }
+        .tree-item .check {
+            width: 16px;
+            height: 16px;
+            border: 1px solid #bdbdbd;
+            border-radius: 3px;
+        }
+        .tree-item.selected .check {
+            background: white;
+            border-color: white;
+        }
+        .tree-item.selected .check::after {
+            content: '✓';
+            color: #4caf50;
+            font-size: 10px;
+            display: flex;
+            justify-content: center;
+            line-height: 15px;
+        }
+
+        .tree-category {
+            font-size: 11px;
+            color: #9e9e9e;
+            padding: 8px 12px;
+            margin-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        /* 右侧：详细配置 */
+        .config-panel {
+            background: #fafafa;
+            border-radius: 12px;
+            padding: 25px;
+        }
+        .config-title {
+            font-size: 16px;
+            color: #2e7d32;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        .config-group {
+            margin: 15px 0;
+        }
+        .config-label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        .config-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+        .config-input:focus {
+            border-color: #4caf50;
+            outline: none;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+        }
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #424242;
+        }
+        .radio-option input[type="radio"] {
+            accent-color: #4caf50;
+        }
+
+        /* 预览摘要 */
+        .summary-bar {
+            padding: 20px 35px;
+            background: linear-gradient(90deg, #e8f5e9, #c8e6c9);
+            display: flex;
+            justify-content: space-around;
+        }
+        .summary-item {
+            text-align: center;
+        }
+        .summary-item .num {
+            font-size: 24px;
+            font-weight: 300;
+            color: #2e7d32;
+        }
+        .summary-item .label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        /* 操作按钮 */
+        .action-bar {
+            padding: 25px 35px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .btn-primary {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 24px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary:hover { background: #388e3c; }
+        .btn-outline {
+            background: transparent;
+            color: #4caf50;
+            border: 1px solid #4caf50;
+            padding: 12px 20px;
+            border-radius: 24px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-outline:hover { background: #e8f5e9; }
+
+        /* 样式说明 */
+        .style-note {
+            margin: 30px;
+            padding: 20px;
+            background: #c8e6c9;
+            border-radius: 12px;
+        }
+        .style-note h3 { color: #2e7d32; margin-bottom: 12px; }
+        .style-note ul { margin-left: 20px; font-size: 13px; color: #424242; }
+        .style-note li { margin: 6px 0; }
+    </style>
+</head>
+<body>
+    <div class="main-window">
+        <!-- 标题栏 -->
+        <div class="title-bar">
+            <div>
+                <h1>财务数据处理工作台</h1>
+                <div class="subtitle">简洁 · 高效 · 清晰</div>
+            </div>
+            <div class="actions">
+                <button class="action-btn">设置</button>
+                <button class="action-btn">帮助</button>
+            </div>
+        </div>
+
+        <!-- 模块导航 -->
+        <div class="modules-section">
+            <div class="modules-row">
+                <button class="module-tab active">
+                    <span class="icon">🧹</span> 数据清洗
+                </button>
+                <button class="module-tab">
+                    <span class="icon">🔗</span> 数据合并
+                </button>
+                <button class="module-tab">
+                    <span class="icon">✂️</span> 数据拆分
+                </button>
+                <button class="module-tab">
+                    <span class="icon">🔄</span> 数据转换
+                </button>
+            </div>
+        </div>
+
+        <!-- 功能区 -->
+        <div class="content-area">
+            <!-- 左侧功能树 -->
+            <div class="function-tree">
+                <div class="tree-title">功能列表</div>
+
+                <div class="tree-item selected">
+                    <div class="check"></div>
+                    去除重复行
+                </div>
+                <div class="tree-item">
+                    <div class="check"></div>
+                    去除特定字符
+                </div>
+                <div class="tree-item selected">
+                    <div class="check"></div>
+                    删除全零值行
+                </div>
+                <div class="tree-item">
+                    <div class="check"></div>
+                    重置行号列
+                </div>
+
+                <div class="tree-category">格式统一</div>
+                <div class="tree-item">
+                    <div class="check"></div>
+                    日期格式标准化
+                </div>
+                <div class="tree-item">
+                    <div class="check"></div>
+                    数值格式统一
+                </div>
+                <div class="tree-item">
+                    <div class="check"></div>
+                    列名规范化
+                </div>
+
+                <div class="tree-category">字符串处理</div>
+                <div class="tree-item">
+                    <div class="check"></div>
+                    提取子串
+                </div>
+                <div class="tree-item">
+                    <div class="check"></div>
+                    拆分列
+                </div>
+            </div>
+
+            <!-- 右侧配置 -->
+            <div class="config-panel">
+                <div class="config-title">去除重复行 · 参数配置</div>
+
+                <div class="config-group">
+                    <div class="config-label">保留策略</div>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" name="keep" checked> 保留第一个
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="keep"> 保留最后一个
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="keep"> 全部删除
+                        </div>
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <div class="config-label">判断列（可选）</div>
+                    <select class="config-input">
+                        <option>全部列</option>
+                        <option>订单号</option>
+                        <option>日期 + 订单号</option>
+                    </select>
+                </div>
+
+                <div class="config-group">
+                    <div class="config-label">说明</div>
+                    <div style="font-size:12px;color:#9e9e9e;line-height:1.6">
+                        基于指定列判断重复，保留首个出现的记录，删除后续重复项。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 摘要统计 -->
+        <div class="summary-bar">
+            <div class="summary-item">
+                <div class="num">1000</div>
+                <div class="label">原始行数</div>
+            </div>
+            <div class="summary-item">
+                <div class="num">23</div>
+                <div class="label">重复行</div>
+            </div>
+            <div class="summary-item">
+                <div class="num">977</div>
+                <div class="label">清洗后</div>
+            </div>
+            <div class="summary-item">
+                <div class="num">2</div>
+                <div class="label">已选功能</div>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-bar">
+            <button class="btn-outline">保存配置</button>
+            <button class="btn-outline">加载配置</button>
+            <button class="btn-primary">执行清洗</button>
+        </div>
+    </div>
+
+    <!-- 样式说明 -->
+    <div class="style-note">
+        <h3>样式3：简约清新风格</h3>
+        <ul>
+            <li><strong>设计理念</strong>：极简主义，白色+清新绿，界面干净不杂乱</li>
+            <li><strong>配色方案</strong>：主色调绿色(#4caf50)，辅助色浅绿(#e8f5e9)，白色背景</li>
+            <li><strong>适用人群</strong>：喜欢简洁界面的用户，视觉敏感的用户（长时间使用不累眼）</li>
+            <li><strong>交互特点</strong>：左右分栏布局，功能树+配置面板，一目了然</li>
+            <li><strong>特色功能</strong>：圆角设计、轻量化阴影、分步式参数配置</li>
+        </ul>
+    </div>
+</body>
+</html>

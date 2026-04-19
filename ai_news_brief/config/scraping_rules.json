@@ -1,0 +1,52 @@
+{
+  "default_rules": {
+    "request_timeout": 10,
+    "retry_count": 3,
+    "retry_delay": 2,
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+  },
+  "site_specific_rules": {
+    "openai.com": {
+      "article_selector": "article",
+      "title_selector": "h1",
+      "link_selector": "a[href]",
+      "summary_selector": "p:first-of-type",
+      "date_selector": "time"
+    },
+    "anthropic.com": {
+      "article_selector": "article",
+      "title_selector": "h2",
+      "link_selector": "a[href]",
+      "summary_selector": "p",
+      "date_selector": "time"
+    },
+    "blog.google": {
+      "article_selector": "article",
+      "title_selector": "h1",
+      "link_selector": "a[href]",
+      "summary_selector": "p.lead",
+      "date_selector": "time"
+    },
+    "blogs.microsoft.com": {
+      "article_selector": "article",
+      "title_selector": "h1",
+      "link_selector": "a[href]",
+      "summary_selector": "p",
+      "date_selector": "time"
+    },
+    "ai.baidu.com": {
+      "article_selector": ".blog-item",
+      "title_selector": ".blog-title",
+      "link_selector": ".blog-link",
+      "summary_selector": ".blog-summary",
+      "date_selector": ".blog-date"
+    },
+    "developer.aliyun.com": {
+      "article_selector": ".article-item",
+      "title_selector": ".article-title",
+      "link_selector": ".article-link",
+      "summary_selector": ".article-summary",
+      "date_selector": ".article-date"
+    }
+  }
+}

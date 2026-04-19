@@ -1,0 +1,41 @@
+{
+  "description": "TickFlow API 配置文件",
+  "api_key": "tk_55eb540d75de42328a2dd797cc1e7a62",
+  "base_url": "https://api.tickflow.org/v1",
+  "created_at": "2026-04-07",
+  "notes": [
+    "TickFlow 提供免费服务和完整服务",
+    "免费服务：历史日K线、标的信息（无需注册）",
+    "完整服务：实时行情、分钟级K线、财务数据（需 API Key）",
+    "速率限制：根据 API Key 配置，超限返回 429 Too Many Requests",
+    "请妥善保管 API Key，避免在客户端代码中暴露"
+  ],
+  "rate_limit": {
+    "description": "根据 API Key 配置进行请求频率限制",
+    "error_code": 429,
+    "error_message": "Too Many Requests",
+    "recommended_interval_seconds": 0.5,
+    "max_requests_per_minute": 60
+  },
+  "supported_markets": {
+    "SH": "上海证券交易所（沪市A股、ETF、债券等）",
+    "SZ": "深圳证券交易所（深市A股、创业板、ETF等）",
+    "BJ": "北京证券交易所（北交所股票）",
+    "US": "美股（美国证券市场）",
+    "HK": "港股（香港联交所）",
+    "SHF": "上海期货交易所",
+    "DCE": "大连商品交易所",
+    "ZCE": "郑州商品交易所"
+  },
+  "data_types": {
+    "free": {
+      "historical_klines": "历史日K线（1d、1w、1M、1Q、1Y）",
+      "symbol_info": "标的信息查询"
+    },
+    "paid": {
+      "realtime_quotes": "实时行情",
+      "minute_klines": "分钟级K线数据",
+      "financial_data": "财务数据（利润表、资产负债表、现金流量表）"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "username": "admin",
+      "password_hash": "scrypt:32768:8:1$nfU6W1OkszoSIBgc$a5cd9041d99d0d632afd20782dd883df5dfd2ee976e096c9eabba23b4cd6e8a1ab5593c19a21501b0fabb01e39960ad8e0a8714992cb6879d42c808649d6084f"
+    }
+  ],
+  "_comment": "Test account - username: admin, password: admin123"
+}

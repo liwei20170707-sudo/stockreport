@@ -1,0 +1,76 @@
+# ==================== 环境与密钥 ====================
+.env
+*.env.local
+
+# ==================== Python ====================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+venv/
+.venv/
+env/
+
+# ==================== 缓存与数据库 ====================
+data/cache/
+*.db
+*.pkl
+*.sqlite
+*.sqlite3
+
+# ==================== 生成的报告 ====================
+output/reports/
+output/batch_verify_*.txt
+
+# ==================== 日志 ====================
+logs/
+*.log
+
+# ==================== 第三方大型库 ====================
+output/echarts.min.js
+
+# ==================== 历史快照 ====================
+stages/
+
+# ==================== IDE ====================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ==================== OS ====================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==================== 临时文件 ====================
+*.tmp
+*.temp
+*.bak
+
+# ==================== 工具脚本（仅本地使用）====================
+cleanup.py
+archive_docs.py
+
+# ==================== 用户个人数据 ====================
+stockreport/config/watchlist.json
+stockreport/config/analysis_progress.json
+
+# ==================== 工作记忆（AI助手私有）====================
+.workbuddy/
+.codebuddy/
+
+# ==================== Jupyter ====================
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ==================== 依赖文件（可重新生成）====================
+dependency_tree.txt
+final_environment.txt
+packages.txt

@@ -1,0 +1,5 @@
+# Worktrees 目录
+
+Git worktree 用于并行开发隔离。
+
+此目录应被 .gitignore 忽略，不应提交到仓库。
